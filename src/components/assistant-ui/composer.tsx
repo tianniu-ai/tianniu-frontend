@@ -24,7 +24,7 @@ export default function AssistantComposer() {
         }}
       >
         <ComposerPrimitive.Input
-          render={<Textarea />}
+          render={<Textarea style={{ padding: '6px 6px', minHeight: '80px' }} />}
           placeholder="Send a message..."
           submitMode="enter"
           style={{
