@@ -203,8 +203,8 @@ export default function SkillManagement({ onBack }: SkillManagementProps) {
               {selectedFile ? selectedFile.name : 'Select SKILL.md file'}
             </label>
           </div>
-          <Button onClick={handleInstall} disabled={!selectedFile || installing}>
-            <Upload size={16} style={{ marginRight: 6 }} />
+          <Button onClick={handleInstall} disabled={!selectedFile || installing} style={{ padding: '10px 20px' }}>
+            <Upload size={16} style={{ marginRight: 8 }} />
             {installing ? 'Installing...' : 'Install'}
           </Button>
         </div>
@@ -276,16 +276,18 @@ export default function SkillManagement({ onBack }: SkillManagementProps) {
                         variant="outline"
                         size="sm"
                         onClick={() => handleDisable(skill.id)}
+                        style={{ padding: '8px 16px' }}
                       >
-                        <Power size={14} style={{ marginRight: 4 }} />
+                        <Power size={14} style={{ marginRight: 6 }} />
                         Disable
                       </Button>
                     ) : (
                       <Button
                         size="sm"
                         onClick={() => handleEnable(skill.id)}
+                        style={{ padding: '8px 16px' }}
                       >
-                        <Power size={14} style={{ marginRight: 4 }} />
+                        <Power size={14} style={{ marginRight: 6 }} />
                         Enable
                       </Button>
                     )}
@@ -294,7 +296,7 @@ export default function SkillManagement({ onBack }: SkillManagementProps) {
                         variant="outline"
                         size="sm"
                         onClick={() => handleUninstall(skill.id)}
-                        style={{ color: '#ef4444', borderColor: 'rgba(239,68,68,0.3)' }}
+                        style={{ color: '#ef4444', borderColor: 'rgba(239,68,68,0.3)', padding: '8px 12px' }}
                       >
                         <Trash2 size={14} />
                       </Button>
