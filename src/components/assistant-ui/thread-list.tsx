@@ -1,4 +1,4 @@
-import { MessageSquarePlus, Pencil, Trash2, LogOut, ChevronUp, ChevronDown, User } from 'lucide-react'
+import { MessageSquarePlus, Pencil, Trash2, LogOut, ChevronUp, ChevronDown, User, Package } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import logo from '../../assets/tn.png'
 import { getCurrentUser, clearAuthToken, clearCurrentUser } from '../../api'
@@ -20,7 +20,11 @@ import {
 } from '../ui/dialog'
 import { Input } from '../ui/input'
 
-export default function AssistantThreadList() {
+interface AssistantThreadListProps {
+  onNavigateToSkills: () => void
+}
+
+export default function AssistantThreadList({ onNavigateToSkills }: AssistantThreadListProps) {
   const mainThreadId = useAuiState((s) => s.threads.mainThreadId)
 
   return (
@@ -127,13 +131,17 @@ export default function AssistantThreadList() {
           background: 'var(--sidebar-bg)',
         }}
       >
-        <UserMenu />
+        <UserMenu onNavigateToSkills={onNavigateToSkills} />
       </div>
     </aside>
   )
 }
 
-function UserMenu() {
+interface UserMenuProps {
+  onNavigateToSkills: () => void
+}
+
+function UserMenu({ onNavigateToSkills }: UserMenuProps) {
   const [open, setOpen] = useState(false)
   const user = getCurrentUser()
 
@@ -214,6 +222,34 @@ function UserMenu() {
             overflow: 'hidden',
           }}
         >
+          <button
+            onClick={() => {
+              onNavigateToSkills()
+              setOpen(false)
+            }}
+            style={{
+              width: '100%',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+              padding: '10px 12px',
+              background: 'transparent',
+              border: 'none',
+              cursor: 'pointer',
+              color: 'var(--text)',
+              textAlign: 'left',
+              fontSize: 13,
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = 'var(--panel-bg)'
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = 'transparent'
+            }}
+          >
+            <Package size={14} />
+            <span>Skills</span>
+          </button>
           <button
             onClick={handleLogout}
             style={{

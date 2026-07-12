@@ -100,6 +100,43 @@ export interface ChatMessageVO {
   rounds?: RoundMessageVO[]
 }
 
+// Skill types
+export interface SkillMetadata {
+  emoji?: string
+  author?: string
+  version?: string
+  [key: string]: unknown
+}
+
+export interface SkillDefinition {
+  [key: string]: unknown
+}
+
+export interface SkillVO {
+  id: string
+  name: string
+  description: string
+  homepage?: string
+  metadata: SkillMetadata
+  status: 'enabled' | 'disabled'
+  type: 'system' | 'user'
+  user_id?: string
+  installed_at: string
+  updated_at: string
+  path: string
+  definition?: SkillDefinition
+  content?: string
+}
+
+export interface InstallSkillRequest {
+  skill_file: File
+  force?: boolean
+}
+
+export interface UninstallSkillRequest {
+  keep_config?: boolean
+}
+
 export interface SSEMessageVO {
   id: string
   event: 'error' | 'reasoning' | 'content' | 'tool_call' | 'tool_result'
@@ -357,4 +394,77 @@ function normalizeStreamError(err: unknown): Error {
   } catch {
     return new Error('Unknown SSE transport error')
   }
+}
+
+// Skill APIs
+export async function fetchSkills(): Promise<SkillVO[]> {
+  const json = await requestJSON<SkillVO[]>(`${BASE}/skills`)
+  return json.data ?? []
+}
+
+export async function fetchSystemSkills(): Promise<SkillVO[]> {
+  const json = await requestJSON<SkillVO[]>(`${BASE}/skills/system`)
+  return json.data ?? []
+}
+
+export async function fetchUserSkills(): Promise<SkillVO[]> {
+  const json = await requestJSON<SkillVO[]>(`${BASE}/skills/user`)
+  return json.data ?? []
+}
+
+export async function fetchSkill(id: string): Promise<SkillVO> {
+  const json = await requestJSON<SkillVO>(`${BASE}/skills/${id}`)
+  if (!json.data) throw new Error('Skill not found')
+  return json.data
+}
+
+export async function installSkill(req: InstallSkillRequest): Promise<SkillVO> {
+  const formData = new FormData()
+  formData.append('skill_file', req.skill_file)
+  if (req.force) {
+    formData.append('force', 'true')
+  }
+
+  const headers = new Headers()
+  if (authToken) {
+    headers.set('Authorization', `Bearer ${authToken}`)
+  }
+
+  const res = await fetch(`${BASE}/skills/install`, {
+    method: 'POST',
+    headers,
+    body: formData,
+  })
+
+  if (res.status === 401) {
+    clearAuthToken()
+    clearCurrentUser()
+    window.dispatchEvent(new Event('auth_required'))
+    throw new Error('Unauthorized')
+  }
+
+  const json = await res.json() as APIResponse<SkillVO>
+  if (json.code !== 0) throw new Error(json.msg)
+  if (!json.data) throw new Error('Skill installation failed')
+  return json.data
+}
+
+export async function uninstallSkill(id: string, keepConfig = false): Promise<void> {
+  await requestJSON<void>(`${BASE}/skills/${id}/uninstall`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ keep_config: keepConfig }),
+  })
+}
+
+export async function enableSkill(id: string): Promise<void> {
+  await requestJSON<void>(`${BASE}/skills/${id}/enable`, {
+    method: 'POST',
+  })
+}
+
+export async function disableSkill(id: string): Promise<void> {
+  await requestJSON<void>(`${BASE}/skills/${id}/disable`, {
+    method: 'POST',
+  })
 }

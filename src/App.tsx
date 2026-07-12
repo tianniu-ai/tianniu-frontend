@@ -1,17 +1,20 @@
-import {useCallback, useEffect, useState} from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import AssistantThread from './components/assistant-ui/thread'
 import AssistantThreadList from './components/assistant-ui/thread-list'
-import {BabyAgentRuntimeProvider} from './components/assistant-ui/runtime-provider'
+import { BabyAgentRuntimeProvider } from './components/assistant-ui/runtime-provider'
 import AuthModal from './components/AuthModal'
-import {type ConversationVO, isLoggedIn, listConversations,} from './api'
+import SkillManagement from './components/SkillManagement'
+import { isLoggedIn } from './api'
 
+type Page = 'chat' | 'skills'
 
 export default function App() {
-    return <AssistantUIApp/>
+    return <AssistantUIApp />
 }
 
 function AssistantUIApp() {
     const [showAuthModal, setShowAuthModal] = useState(!isLoggedIn())
+    const [currentPage, setCurrentPage] = useState<Page>('chat')
 
     useEffect(() => {
         const handleAuthRequired = () => {
@@ -22,15 +25,26 @@ function AssistantUIApp() {
     }, [])
 
     const handleLoginSuccess = useCallback(() => {
-        // Refresh page after login
         window.location.reload()
+    }, [])
+
+    const handleNavigateToSkills = useCallback(() => {
+        setCurrentPage('skills')
+    }, [])
+
+    const handleBackToChat = useCallback(() => {
+        setCurrentPage('chat')
     }, [])
 
     return (
         <BabyAgentRuntimeProvider>
-            <div style={{display: 'flex', width: '100%', height: '100vh', overflow: 'hidden'}}>
-                <AssistantThreadList/>
-                <AssistantThread/>
+            <div style={{ display: 'flex', width: '100%', height: '100vh', overflow: 'hidden' }}>
+                <AssistantThreadList onNavigateToSkills={handleNavigateToSkills} />
+                {currentPage === 'chat' ? (
+                    <AssistantThread />
+                ) : (
+                    <SkillManagement onBack={handleBackToChat} />
+                )}
             </div>
             <AuthModal
                 open={showAuthModal}
