@@ -4,9 +4,10 @@ import AssistantThreadList from './components/assistant-ui/thread-list'
 import { BabyAgentRuntimeProvider } from './components/assistant-ui/runtime-provider'
 import AuthModal from './components/AuthModal'
 import SkillManagement from './components/SkillManagement'
+import McpServerManagement from './components/McpServerManagement'
 import { isLoggedIn } from './api'
 
-type Page = 'chat' | 'skills'
+type Page = 'chat' | 'skills' | 'mcp-servers'
 
 export default function App() {
     return <AssistantUIApp />
@@ -32,6 +33,10 @@ function AssistantUIApp() {
         setCurrentPage('skills')
     }, [])
 
+    const handleNavigateToMcpServers = useCallback(() => {
+        setCurrentPage('mcp-servers')
+    }, [])
+
     const handleBackToChat = useCallback(() => {
         setCurrentPage('chat')
     }, [])
@@ -39,11 +44,16 @@ function AssistantUIApp() {
     return (
         <BabyAgentRuntimeProvider>
             <div style={{ display: 'flex', width: '100%', height: '100vh', overflow: 'hidden' }}>
-                <AssistantThreadList onNavigateToSkills={handleNavigateToSkills} />
+                <AssistantThreadList 
+                    onNavigateToSkills={handleNavigateToSkills} 
+                    onNavigateToMcpServers={handleNavigateToMcpServers}
+                />
                 {currentPage === 'chat' ? (
                     <AssistantThread />
-                ) : (
+                ) : currentPage === 'skills' ? (
                     <SkillManagement onBack={handleBackToChat} />
+                ) : (
+                    <McpServerManagement onBack={handleBackToChat} />
                 )}
             </div>
             <AuthModal
