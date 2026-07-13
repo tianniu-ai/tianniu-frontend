@@ -468,3 +468,77 @@ export async function disableSkill(id: string): Promise<void> {
     method: 'POST',
   })
 }
+
+// MCP Server types
+export interface McpServerVO {
+  id: string
+  name: string
+  command?: string
+  args?: string[]
+  env?: Record<string, string>
+  url?: string
+  status: 'enabled' | 'disabled'
+  type: 'system' | 'user'
+  user_id?: string
+  created_at: string
+  updated_at: string
+}
+
+export interface InstallMcpServerRequest {
+  name: string
+  command?: string
+  args?: string[]
+  env?: Record<string, string>
+  url?: string
+  force?: boolean
+}
+
+// MCP Server APIs
+export async function fetchMcpServers(): Promise<McpServerVO[]> {
+  const json = await requestJSON<McpServerVO[]>(`${BASE}/mcps`)
+  return json.data ?? []
+}
+
+export async function fetchSystemMcpServers(): Promise<McpServerVO[]> {
+  const json = await requestJSON<McpServerVO[]>(`${BASE}/mcps/system`)
+  return json.data ?? []
+}
+
+export async function fetchUserMcpServers(): Promise<McpServerVO[]> {
+  const json = await requestJSON<McpServerVO[]>(`${BASE}/mcps/user`)
+  return json.data ?? []
+}
+
+export async function fetchMcpServer(id: string): Promise<McpServerVO> {
+  const json = await requestJSON<McpServerVO>(`${BASE}/mcps/${id}`)
+  if (!json.data) throw new Error('MCP Server not found')
+  return json.data
+}
+
+export async function installMcpServer(req: InstallMcpServerRequest): Promise<McpServerVO> {
+  const json = await requestJSON<McpServerVO>(`${BASE}/mcps/install`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(req),
+  })
+  if (!json.data) throw new Error('Failed to install MCP Server')
+  return json.data
+}
+
+export async function uninstallMcpServer(id: string): Promise<void> {
+  await requestJSON<void>(`${BASE}/mcps/${id}/uninstall`, {
+    method: 'POST',
+  })
+}
+
+export async function enableMcpServer(id: string): Promise<void> {
+  await requestJSON<void>(`${BASE}/mcps/${id}/enable`, {
+    method: 'POST',
+  })
+}
+
+export async function disableMcpServer(id: string): Promise<void> {
+  await requestJSON<void>(`${BASE}/mcps/${id}/disable`, {
+    method: 'POST',
+  })
+}

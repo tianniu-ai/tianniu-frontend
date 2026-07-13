@@ -271,35 +271,37 @@ export default function SkillManagement({ onBack }: SkillManagementProps) {
                     </div>
                   </div>
                   <div style={{ display: 'flex', gap: 8 }}>
-                    {skill.status === 'enabled' ? (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleDisable(skill.id)}
-                        style={{ padding: '8px 16px' }}
-                      >
-                        <Power size={14} style={{ marginRight: 6 }} />
-                        Disable
-                      </Button>
-                    ) : (
-                      <Button
-                        size="sm"
-                        onClick={() => handleEnable(skill.id)}
-                        style={{ padding: '8px 16px' }}
-                      >
-                        <Power size={14} style={{ marginRight: 6 }} />
-                        Enable
-                      </Button>
-                    )}
                     {skill.type !== 'system' && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleUninstall(skill.id)}
-                        style={{ color: '#ef4444', borderColor: 'rgba(239,68,68,0.3)', padding: '8px 12px' }}
-                      >
-                        <Trash2 size={14} />
-                      </Button>
+                      <>
+                        {skill.status === 'enabled' ? (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleDisable(skill.id)}
+                            style={{ padding: '8px 16px' }}
+                          >
+                            <Power size={14} style={{ marginRight: 6 }} />
+                            Disable
+                          </Button>
+                        ) : (
+                          <Button
+                            size="sm"
+                            onClick={() => handleEnable(skill.id)}
+                            style={{ padding: '8px 16px' }}
+                          >
+                            <Power size={14} style={{ marginRight: 6 }} />
+                            Enable
+                          </Button>
+                        )}
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleUninstall(skill.id)}
+                          style={{ color: '#ef4444', borderColor: 'rgba(239,68,68,0.3)', padding: '8px 12px' }}
+                        >
+                          <Trash2 size={14} />
+                        </Button>
+                      </>
                     )}
                   </div>
                 </div>

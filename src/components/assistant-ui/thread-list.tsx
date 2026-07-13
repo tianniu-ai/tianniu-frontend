@@ -1,4 +1,4 @@
-import { MessageSquarePlus, Pencil, Trash2, LogOut, ChevronUp, ChevronDown, User, Package } from 'lucide-react'
+import { MessageSquarePlus, Pencil, Trash2, LogOut, ChevronUp, ChevronDown, User, Package, Server } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import logo from '../../assets/tn.png'
 import { getCurrentUser, clearAuthToken, clearCurrentUser } from '../../api'
@@ -22,9 +22,10 @@ import { Input } from '../ui/input'
 
 interface AssistantThreadListProps {
   onNavigateToSkills: () => void
+  onNavigateToMcpServers: () => void
 }
 
-export default function AssistantThreadList({ onNavigateToSkills }: AssistantThreadListProps) {
+export default function AssistantThreadList({ onNavigateToSkills, onNavigateToMcpServers }: AssistantThreadListProps) {
   const mainThreadId = useAuiState((s) => s.threads.mainThreadId)
 
   return (
@@ -131,7 +132,7 @@ export default function AssistantThreadList({ onNavigateToSkills }: AssistantThr
           background: 'var(--sidebar-bg)',
         }}
       >
-        <UserMenu onNavigateToSkills={onNavigateToSkills} />
+        <UserMenu onNavigateToSkills={onNavigateToSkills} onNavigateToMcpServers={onNavigateToMcpServers} />
       </div>
     </aside>
   )
@@ -139,9 +140,10 @@ export default function AssistantThreadList({ onNavigateToSkills }: AssistantThr
 
 interface UserMenuProps {
   onNavigateToSkills: () => void
+  onNavigateToMcpServers: () => void
 }
 
-function UserMenu({ onNavigateToSkills }: UserMenuProps) {
+function UserMenu({ onNavigateToSkills, onNavigateToMcpServers }: UserMenuProps) {
   const [open, setOpen] = useState(false)
   const user = getCurrentUser()
 
@@ -249,6 +251,34 @@ function UserMenu({ onNavigateToSkills }: UserMenuProps) {
           >
             <Package size={14} />
             <span>Skills</span>
+          </button>
+          <button
+            onClick={() => {
+              onNavigateToMcpServers()
+              setOpen(false)
+            }}
+            style={{
+              width: '100%',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+              padding: '10px 12px',
+              background: 'transparent',
+              border: 'none',
+              cursor: 'pointer',
+              color: 'var(--text)',
+              textAlign: 'left',
+              fontSize: 13,
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = 'var(--panel-bg)'
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = 'transparent'
+            }}
+          >
+            <Server size={14} />
+            <span>MCP Servers</span>
           </button>
           <button
             onClick={handleLogout}
