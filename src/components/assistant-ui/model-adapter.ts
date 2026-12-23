@@ -7,7 +7,7 @@ import type {
 } from '@assistant-ui/react'
 import type { ReadonlyJSONObject } from 'assistant-stream/utils'
 
-import { renameThread, streamThreadRun, type SSEMessageVO } from '../../api'
+import { fetchModelConfigs, renameThread, streamThreadRun, type SSEMessageVO } from '../../api'
 import { consumeLatestThreadId } from './thread-list-adapter'
 
 interface TransportErrorItem {
@@ -66,6 +66,10 @@ class AsyncQueue<T> {
 
 export const babyAgentChatModelAdapter: ChatModelAdapter = {
   async *run(options) {
+    if (!(await hasActiveModelConfig())) {
+      window.dispatchEvent(new Event('model_config_required'))
+      throw new Error('请先在「模型管理」中配置并启用一个模型')
+    }
 
     const query = getLatestUserQuery(options.messages)
     if (!query) {
@@ -132,6 +136,16 @@ export const babyAgentChatModelAdapter: ChatModelAdapter = {
       options.abortSignal.removeEventListener('abort', abort)
     }
   },
+}
+
+async function hasActiveModelConfig(): Promise<boolean> {
+  try {
+    const configs = await fetchModelConfigs()
+    return configs.some((c) => c.is_active && c.base_url.trim() !== '' && c.model.trim() !== '')
+  } catch {
+    // If the config check fails for unrelated reasons, let the backend decide.
+    return true
+  }
 }
 
 function getLatestUserQuery(messages: readonly ThreadMessage[]): string {

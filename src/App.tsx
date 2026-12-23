@@ -5,9 +5,10 @@ import { BabyAgentRuntimeProvider } from './components/assistant-ui/runtime-prov
 import AuthModal from './components/AuthModal'
 import SkillManagement from './components/SkillManagement'
 import McpServerManagement from './components/McpServerManagement'
+import ModelManagement from './components/ModelManagement'
 import { isLoggedIn } from './api'
 
-type Page = 'chat' | 'skills' | 'mcp-servers'
+type Page = 'chat' | 'skills' | 'mcp-servers' | 'models'
 
 export default function App() {
     return <AssistantUIApp />
@@ -25,6 +26,14 @@ function AssistantUIApp() {
         return () => window.removeEventListener('auth_required', handleAuthRequired)
     }, [])
 
+    useEffect(() => {
+        const handleModelConfigRequired = () => {
+            setCurrentPage('models')
+        }
+        window.addEventListener('model_config_required', handleModelConfigRequired)
+        return () => window.removeEventListener('model_config_required', handleModelConfigRequired)
+    }, [])
+
     const handleLoginSuccess = useCallback(() => {
         window.location.reload()
     }, [])
@@ -37,6 +46,10 @@ function AssistantUIApp() {
         setCurrentPage('mcp-servers')
     }, [])
 
+    const handleNavigateToModels = useCallback(() => {
+        setCurrentPage('models')
+    }, [])
+
     const handleBackToChat = useCallback(() => {
         setCurrentPage('chat')
     }, [])
@@ -47,13 +60,16 @@ function AssistantUIApp() {
                 <AssistantThreadList 
                     onNavigateToSkills={handleNavigateToSkills} 
                     onNavigateToMcpServers={handleNavigateToMcpServers}
+                    onNavigateToModels={handleNavigateToModels}
                 />
                 {currentPage === 'chat' ? (
                     <AssistantThread />
                 ) : currentPage === 'skills' ? (
                     <SkillManagement onBack={handleBackToChat} />
-                ) : (
+                ) : currentPage === 'mcp-servers' ? (
                     <McpServerManagement onBack={handleBackToChat} />
+                ) : (
+                    <ModelManagement onBack={handleBackToChat} />
                 )}
             </div>
             <AuthModal

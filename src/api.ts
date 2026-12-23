@@ -542,3 +542,62 @@ export async function disableMcpServer(id: string): Promise<void> {
     method: 'POST',
   })
 }
+
+// Model config types
+export interface ModelConfigVO {
+  id: string
+  name: string
+  base_url: string
+  api_key: string
+  model: string
+  context_window: number
+  is_active: boolean
+  created_at: number
+  updated_at: number
+}
+
+export interface ModelConfigRequest {
+  name: string
+  base_url: string
+  api_key: string
+  model: string
+  context_window?: number
+}
+
+// Model config APIs
+export async function fetchModelConfigs(): Promise<ModelConfigVO[]> {
+  const json = await requestJSON<ModelConfigVO[]>(`${BASE}/models`)
+  return json.data ?? []
+}
+
+export async function createModelConfig(req: ModelConfigRequest): Promise<ModelConfigVO> {
+  const json = await requestJSON<ModelConfigVO>(`${BASE}/models`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(req),
+  })
+  if (!json.data) throw new Error('Failed to create model config')
+  return json.data
+}
+
+export async function updateModelConfig(id: string, req: ModelConfigRequest): Promise<ModelConfigVO> {
+  const json = await requestJSON<ModelConfigVO>(`${BASE}/models/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(req),
+  })
+  if (!json.data) throw new Error('Failed to update model config')
+  return json.data
+}
+
+export async function deleteModelConfig(id: string): Promise<void> {
+  await requestJSON<void>(`${BASE}/models/${id}`, {
+    method: 'DELETE',
+  })
+}
+
+export async function activateModelConfig(id: string): Promise<void> {
+  await requestJSON<void>(`${BASE}/models/${id}/activate`, {
+    method: 'POST',
+  })
+}

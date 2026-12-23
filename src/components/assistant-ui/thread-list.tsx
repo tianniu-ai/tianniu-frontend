@@ -1,4 +1,4 @@
-import { MessageSquarePlus, Pencil, Trash2, LogOut, ChevronUp, ChevronDown, User, Package, Server } from 'lucide-react'
+import { MessageSquarePlus, Pencil, Trash2, LogOut, ChevronUp, ChevronDown, User, Package, Server, Cpu } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import logo from '../../assets/tn.png'
 import { getCurrentUser, clearAuthToken, clearCurrentUser } from '../../api'
@@ -23,9 +23,10 @@ import { Input } from '../ui/input'
 interface AssistantThreadListProps {
   onNavigateToSkills: () => void
   onNavigateToMcpServers: () => void
+  onNavigateToModels: () => void
 }
 
-export default function AssistantThreadList({ onNavigateToSkills, onNavigateToMcpServers }: AssistantThreadListProps) {
+export default function AssistantThreadList({ onNavigateToSkills, onNavigateToMcpServers, onNavigateToModels }: AssistantThreadListProps) {
   const mainThreadId = useAuiState((s) => s.threads.mainThreadId)
 
   return (
@@ -132,7 +133,7 @@ export default function AssistantThreadList({ onNavigateToSkills, onNavigateToMc
           background: 'var(--sidebar-bg)',
         }}
       >
-        <UserMenu onNavigateToSkills={onNavigateToSkills} onNavigateToMcpServers={onNavigateToMcpServers} />
+        <UserMenu onNavigateToSkills={onNavigateToSkills} onNavigateToMcpServers={onNavigateToMcpServers} onNavigateToModels={onNavigateToModels} />
       </div>
     </aside>
   )
@@ -141,9 +142,10 @@ export default function AssistantThreadList({ onNavigateToSkills, onNavigateToMc
 interface UserMenuProps {
   onNavigateToSkills: () => void
   onNavigateToMcpServers: () => void
+  onNavigateToModels: () => void
 }
 
-function UserMenu({ onNavigateToSkills, onNavigateToMcpServers }: UserMenuProps) {
+function UserMenu({ onNavigateToSkills, onNavigateToMcpServers, onNavigateToModels }: UserMenuProps) {
   const [open, setOpen] = useState(false)
   const user = getCurrentUser()
 
@@ -279,6 +281,34 @@ function UserMenu({ onNavigateToSkills, onNavigateToMcpServers }: UserMenuProps)
           >
             <Server size={14} />
             <span>MCP Servers</span>
+          </button>
+          <button
+            onClick={() => {
+              onNavigateToModels()
+              setOpen(false)
+            }}
+            style={{
+              width: '100%',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+              padding: '10px 12px',
+              background: 'transparent',
+              border: 'none',
+              cursor: 'pointer',
+              color: 'var(--text)',
+              textAlign: 'left',
+              fontSize: 13,
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = 'var(--panel-bg)'
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = 'transparent'
+            }}
+          >
+            <Cpu size={14} />
+            <span>Models</span>
           </button>
           <button
             onClick={handleLogout}
