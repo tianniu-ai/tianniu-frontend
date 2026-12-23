@@ -1,5 +1,7 @@
 # TianNiu Frontend Project
 
+[English](README.md) | [中文](README.zh-CN.md)
+
 ## Project Introduction
 
 TianNiu Frontend Project is a modern frontend application framework built with React + Vite, designed to provide an efficient and scalable development experience. This project integrates modern development toolchains, supporting Hot Module Replacement (HMR) and ESLint code standard checking.
@@ -24,7 +26,7 @@ npm install
 npm run dev
 ```
 
-After starting the development server, visit http://localhost:5173 to view the application.
+After starting the development server, visit http://localhost:3006 to view the application.
 
 ### Build Production Version
 
